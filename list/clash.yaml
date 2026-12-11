@@ -1,0 +1,1807 @@
+# Clash / Mihomo config generated from Loon .lcf (local conversion, v2 2026-12-11)
+# - [Plugin]/[Script]/[Rewrite] are NOT converted (Clash has no Loon MITM plugins).
+# - Chain rule: Loon [Proxy Chain] A = Hop1, Hop2 does NOT become a
+#   `type: relay` group (deprecated in Mihomo). It becomes a copy of
+#   Hop2 (the landing / exit IP) with `dialer-proxy: Hop1`.
+#   Traffic: device -> Hop1 (transit, fast, near China) -> Hop2 (landing) -> target.
+#   The site only sees Hop2's IP; the network in front only sees Hop1.
+# - If Hop1 is a group (台湾节点 / 日本节点), dialer-proxy points at
+#   a dedicated `select` transit group (台湾中转入口 / 日本中转入口),
+#   NOT at the url-test group: url-test would re-pick and flap the exit IP.
+#   Pin ONE fast TW/JP node in that select group in OpenClash and leave it.
+# - Disabled subscriptions (enabled=false, 20 of 24) are NOT included.
+# - .lsr remote rules are Loon-only and are skipped (see count output).
+#   skipped .lsr: Emby官方 -> Emby服务: https://rule.kelee.one/Loon/Emby.lsr
+#   skipped .lsr: TikTok -> TikTok: https://kelee.one/Tool/Loon/Lsr/TikTok.lsr
+#   skipped .lsr: LAN -> DIRECT: https://kelee.one/Tool/Loon/Lsr/LAN_SPLITTER.lsr
+# - Landing nodes with a domain server (香港动态家宽 / 香港静态家宽):
+#   Mihomo must resolve that domain before dialing through Hop1;
+#   if a chained node fails to connect, replace its domain with its IP.
+
+# --- OpenClash / Mihomo basics (OpenClash may override these) ---
+mixed-port: 7890
+socks-port: 7891
+allow-lan: true
+bind-address: "*"
+mode: rule
+log-level: info
+ipv6: false
+unified-delay: true
+tcp-concurrent: true
+profile:
+  store-selected: true
+
+proxies:
+  - name: "🇭🇰香港个人中转"
+    type: vless
+    server: "2404:3881:107:1000::6440:807"
+    port: 55667
+    uuid: "a9af0814-8cb8-43df-9163-cded9dc28873"
+    udp: true
+    tls: true
+    servername: "www.tencentcloud.com"
+    network: tcp
+    flow: "xtls-rprx-vision"
+    client-fingerprint: chrome
+    reality-opts:
+      public-key: "QPtr9jYF5isEp73qSxBCly64zGA2-HxwhvlWCTGMkSY"
+      short-id: "cdee5aebec33b164"
+  - name: "🇭🇰香港个人机房"
+    type: vless
+    server: "203.20.113.230"
+    port: 22667
+    uuid: "44beeed3-2158-4e5a-88c2-be184932c72f"
+    udp: true
+    tls: true
+    servername: "www.amd.com"
+    network: tcp
+    flow: "xtls-rprx-vision"
+    client-fingerprint: chrome
+    reality-opts:
+      public-key: "ibx4souerIvxuFT8i4MLrIPfYzOKQ8oZSFE9u-dZ8AA"
+      short-id: "80e855a31b13e152"
+  - name: "🇭🇰香港动态家宽"
+    type: vless
+    server: "hkt39sy1.lichen7.xyz"
+    port: 60003
+    uuid: "750ec631-d498-460c-9f3b-48de5a308abd"
+    udp: true
+    tls: true
+    servername: "www.asos.com"
+    network: tcp
+    flow: "xtls-rprx-vision"
+    client-fingerprint: chrome
+    reality-opts:
+      public-key: "SvFC2wG8Mp2LcMwRtqFCvV_m6PNCFJkuiqQ4FsnpUTY"
+      short-id: "6970465af793de30"
+  - name: "🇭🇰香港静态家宽"
+    type: vless
+    server: "hk.685000.xyz"
+    port: 22667
+    uuid: "7818341f-8c19-46e3-a952-418544340f44"
+    udp: true
+    tls: true
+    servername: "www.amd.com"
+    network: tcp
+    flow: "xtls-rprx-vision"
+    client-fingerprint: chrome
+    reality-opts:
+      public-key: "ZPKBfLi1vVQCiWLSpGSVCXN2EVzibzG0BjDeCMll3xo"
+      short-id: "f3342d87077379e7"
+    skip-cert-verify: true
+  - name: "🇺🇸美国静态伪家宽"
+    type: vless
+    server: "23.246.164.156"
+    port: 22667
+    uuid: "84140198-5bf5-4744-a8bd-ae23a5b1142a"
+    udp: true
+    tls: true
+    servername: "www.amd.com"
+    network: tcp
+    flow: "xtls-rprx-vision"
+    client-fingerprint: chrome
+    reality-opts:
+      public-key: "FeYavVsmKnqhXytB0LLavjNT9UvOywXn-QEYQoyDcjk"
+      short-id: "a2c32afb22a7fd86"
+  - name: "🇬🇧英国静态伪家宽"
+    type: vless
+    server: "86.53.183.202"
+    port: 33379
+    uuid: "d66c1802-8a6f-4e27-a604-c3d3bebd976d"
+    udp: true
+    tls: true
+    servername: "apple.com"
+    network: tcp
+    flow: "xtls-rprx-vision"
+    client-fingerprint: chrome
+    reality-opts:
+      public-key: "UN1k_ipFhvVCOeQw5ilGz6oj9Q191B7GvAfzYMc-5DM"
+      short-id: "9a035aa437ae33a3"
+  - name: "🇭🇰香港个人｜香港中转"
+    type: vless
+    server: "203.20.113.230"
+    port: 22667
+    uuid: "44beeed3-2158-4e5a-88c2-be184932c72f"
+    udp: true
+    tls: true
+    servername: "www.amd.com"
+    network: tcp
+    flow: "xtls-rprx-vision"
+    client-fingerprint: chrome
+    reality-opts:
+      public-key: "ibx4souerIvxuFT8i4MLrIPfYzOKQ8oZSFE9u-dZ8AA"
+      short-id: "80e855a31b13e152"
+    dialer-proxy: "🇭🇰香港个人中转"
+  - name: "🇭🇰香港个人｜台湾中转"
+    type: vless
+    server: "203.20.113.230"
+    port: 22667
+    uuid: "44beeed3-2158-4e5a-88c2-be184932c72f"
+    udp: true
+    tls: true
+    servername: "www.amd.com"
+    network: tcp
+    flow: "xtls-rprx-vision"
+    client-fingerprint: chrome
+    reality-opts:
+      public-key: "ibx4souerIvxuFT8i4MLrIPfYzOKQ8oZSFE9u-dZ8AA"
+      short-id: "80e855a31b13e152"
+    dialer-proxy: "台湾中转入口"
+  - name: "🇭🇰香港个人｜日本中转"
+    type: vless
+    server: "203.20.113.230"
+    port: 22667
+    uuid: "44beeed3-2158-4e5a-88c2-be184932c72f"
+    udp: true
+    tls: true
+    servername: "www.amd.com"
+    network: tcp
+    flow: "xtls-rprx-vision"
+    client-fingerprint: chrome
+    reality-opts:
+      public-key: "ibx4souerIvxuFT8i4MLrIPfYzOKQ8oZSFE9u-dZ8AA"
+      short-id: "80e855a31b13e152"
+    dialer-proxy: "日本中转入口"
+  - name: "🇭🇰香港静态家宽｜香港中转"
+    type: vless
+    server: "hk.685000.xyz"
+    port: 22667
+    uuid: "7818341f-8c19-46e3-a952-418544340f44"
+    udp: true
+    tls: true
+    servername: "www.amd.com"
+    network: tcp
+    flow: "xtls-rprx-vision"
+    client-fingerprint: chrome
+    reality-opts:
+      public-key: "ZPKBfLi1vVQCiWLSpGSVCXN2EVzibzG0BjDeCMll3xo"
+      short-id: "f3342d87077379e7"
+    skip-cert-verify: true
+    dialer-proxy: "🇭🇰香港个人中转"
+  - name: "🇭🇰香港静态家宽｜台湾中转"
+    type: vless
+    server: "hk.685000.xyz"
+    port: 22667
+    uuid: "7818341f-8c19-46e3-a952-418544340f44"
+    udp: true
+    tls: true
+    servername: "www.amd.com"
+    network: tcp
+    flow: "xtls-rprx-vision"
+    client-fingerprint: chrome
+    reality-opts:
+      public-key: "ZPKBfLi1vVQCiWLSpGSVCXN2EVzibzG0BjDeCMll3xo"
+      short-id: "f3342d87077379e7"
+    skip-cert-verify: true
+    dialer-proxy: "台湾中转入口"
+  - name: "🇭🇰香港静态家宽｜日本中转"
+    type: vless
+    server: "hk.685000.xyz"
+    port: 22667
+    uuid: "7818341f-8c19-46e3-a952-418544340f44"
+    udp: true
+    tls: true
+    servername: "www.amd.com"
+    network: tcp
+    flow: "xtls-rprx-vision"
+    client-fingerprint: chrome
+    reality-opts:
+      public-key: "ZPKBfLi1vVQCiWLSpGSVCXN2EVzibzG0BjDeCMll3xo"
+      short-id: "f3342d87077379e7"
+    skip-cert-verify: true
+    dialer-proxy: "日本中转入口"
+  - name: "🇭🇰香港动态家宽｜香港中转"
+    type: vless
+    server: "hkt39sy1.lichen7.xyz"
+    port: 60003
+    uuid: "750ec631-d498-460c-9f3b-48de5a308abd"
+    udp: true
+    tls: true
+    servername: "www.asos.com"
+    network: tcp
+    flow: "xtls-rprx-vision"
+    client-fingerprint: chrome
+    reality-opts:
+      public-key: "SvFC2wG8Mp2LcMwRtqFCvV_m6PNCFJkuiqQ4FsnpUTY"
+      short-id: "6970465af793de30"
+    dialer-proxy: "🇭🇰香港个人中转"
+  - name: "🇭🇰香港动态家宽｜台湾中转"
+    type: vless
+    server: "hkt39sy1.lichen7.xyz"
+    port: 60003
+    uuid: "750ec631-d498-460c-9f3b-48de5a308abd"
+    udp: true
+    tls: true
+    servername: "www.asos.com"
+    network: tcp
+    flow: "xtls-rprx-vision"
+    client-fingerprint: chrome
+    reality-opts:
+      public-key: "SvFC2wG8Mp2LcMwRtqFCvV_m6PNCFJkuiqQ4FsnpUTY"
+      short-id: "6970465af793de30"
+    dialer-proxy: "台湾中转入口"
+  - name: "🇭🇰香港动态家宽｜日本中转"
+    type: vless
+    server: "hkt39sy1.lichen7.xyz"
+    port: 60003
+    uuid: "750ec631-d498-460c-9f3b-48de5a308abd"
+    udp: true
+    tls: true
+    servername: "www.asos.com"
+    network: tcp
+    flow: "xtls-rprx-vision"
+    client-fingerprint: chrome
+    reality-opts:
+      public-key: "SvFC2wG8Mp2LcMwRtqFCvV_m6PNCFJkuiqQ4FsnpUTY"
+      short-id: "6970465af793de30"
+    dialer-proxy: "日本中转入口"
+  - name: "🇺🇸美国静态伪家宽｜香港中转"
+    type: vless
+    server: "23.246.164.156"
+    port: 22667
+    uuid: "84140198-5bf5-4744-a8bd-ae23a5b1142a"
+    udp: true
+    tls: true
+    servername: "www.amd.com"
+    network: tcp
+    flow: "xtls-rprx-vision"
+    client-fingerprint: chrome
+    reality-opts:
+      public-key: "FeYavVsmKnqhXytB0LLavjNT9UvOywXn-QEYQoyDcjk"
+      short-id: "a2c32afb22a7fd86"
+    dialer-proxy: "🇭🇰香港个人中转"
+  - name: "🇺🇸美国静态伪家宽｜台湾中转"
+    type: vless
+    server: "23.246.164.156"
+    port: 22667
+    uuid: "84140198-5bf5-4744-a8bd-ae23a5b1142a"
+    udp: true
+    tls: true
+    servername: "www.amd.com"
+    network: tcp
+    flow: "xtls-rprx-vision"
+    client-fingerprint: chrome
+    reality-opts:
+      public-key: "FeYavVsmKnqhXytB0LLavjNT9UvOywXn-QEYQoyDcjk"
+      short-id: "a2c32afb22a7fd86"
+    dialer-proxy: "台湾中转入口"
+  - name: "🇺🇸美国静态伪家宽｜日本中转"
+    type: vless
+    server: "23.246.164.156"
+    port: 22667
+    uuid: "84140198-5bf5-4744-a8bd-ae23a5b1142a"
+    udp: true
+    tls: true
+    servername: "www.amd.com"
+    network: tcp
+    flow: "xtls-rprx-vision"
+    client-fingerprint: chrome
+    reality-opts:
+      public-key: "FeYavVsmKnqhXytB0LLavjNT9UvOywXn-QEYQoyDcjk"
+      short-id: "a2c32afb22a7fd86"
+    dialer-proxy: "日本中转入口"
+  - name: "🇬🇧英国静态伪家宽｜香港中转"
+    type: vless
+    server: "86.53.183.202"
+    port: 33379
+    uuid: "d66c1802-8a6f-4e27-a604-c3d3bebd976d"
+    udp: true
+    tls: true
+    servername: "apple.com"
+    network: tcp
+    flow: "xtls-rprx-vision"
+    client-fingerprint: chrome
+    reality-opts:
+      public-key: "UN1k_ipFhvVCOeQw5ilGz6oj9Q191B7GvAfzYMc-5DM"
+      short-id: "9a035aa437ae33a3"
+    dialer-proxy: "🇭🇰香港个人中转"
+  - name: "🇬🇧英国静态伪家宽｜台湾中转"
+    type: vless
+    server: "86.53.183.202"
+    port: 33379
+    uuid: "d66c1802-8a6f-4e27-a604-c3d3bebd976d"
+    udp: true
+    tls: true
+    servername: "apple.com"
+    network: tcp
+    flow: "xtls-rprx-vision"
+    client-fingerprint: chrome
+    reality-opts:
+      public-key: "UN1k_ipFhvVCOeQw5ilGz6oj9Q191B7GvAfzYMc-5DM"
+      short-id: "9a035aa437ae33a3"
+    dialer-proxy: "台湾中转入口"
+  - name: "🇬🇧英国静态伪家宽｜日本中转"
+    type: vless
+    server: "86.53.183.202"
+    port: 33379
+    uuid: "d66c1802-8a6f-4e27-a604-c3d3bebd976d"
+    udp: true
+    tls: true
+    servername: "apple.com"
+    network: tcp
+    flow: "xtls-rprx-vision"
+    client-fingerprint: chrome
+    reality-opts:
+      public-key: "UN1k_ipFhvVCOeQw5ilGz6oj9Q191B7GvAfzYMc-5DM"
+      short-id: "9a035aa437ae33a3"
+    dialer-proxy: "日本中转入口"
+
+proxy-providers:
+  "provider_00":  # 牛逼机场-60元/不限时5T
+    type: http
+    url: "https://api6.nimenshishangdi.cc/dazhutou/51ca5172e0ebe8eb898114ad8a69f6d1"
+    path: ./providers/provider_00.yaml
+    interval: 3600
+    health-check:
+      enable: true
+      url: http://www.gstatic.com/generate_204
+      interval: 300
+  "provider_01":  # Kitty-25元/年/月128G
+    type: http
+    url: "https://m1.tohno-1.top/oosaka/9bcc9f2bacb369efb368bffd1b04f2f6"
+    path: ./providers/provider_01.yaml
+    interval: 3600
+    health-check:
+      enable: true
+      url: http://www.gstatic.com/generate_204
+      interval: 300
+  "provider_02":  # 星网-20元/年/月200G
+    type: http
+    url: "https://apa.dyljstar.sbs/s/20d945436be38365275b853cd6ba89dd"
+    path: ./providers/provider_02.yaml
+    interval: 3600
+    health-check:
+      enable: true
+      url: http://www.gstatic.com/generate_204
+      interval: 300
+  "provider_03":  # 飞鸟云-40元/不限时600G
+    type: http
+    url: "https://cgdfva11.908970.xyz/api/v1/client/subscribe?token=e99d36fc4f443b98fe941d3e1a3feb4f"
+    path: ./providers/provider_03.yaml
+    interval: 3600
+    health-check:
+      enable: true
+      url: http://www.gstatic.com/generate_204
+      interval: 300
+
+proxy-groups:
+  - name: "台湾中转入口"
+    type: select
+    # Transit entry for chains whose Loon first hop was 台湾节点
+    # Pin ONE fast node here in OpenClash; do NOT leave it on url-test.
+    use:
+      - "provider_00"
+      - "provider_01"
+      - "provider_02"
+      - "provider_03"
+    filter: "(?:(?=.*(台|TW|(?i)Taiwan))^((?!(港|日|韩|新|美)).)*$)"
+
+  - name: "日本中转入口"
+    type: select
+    # Transit entry for chains whose Loon first hop was 日本节点
+    # Pin ONE fast node here in OpenClash; do NOT leave it on url-test.
+    use:
+      - "provider_00"
+      - "provider_01"
+      - "provider_02"
+      - "provider_03"
+    filter: "(?:(?=.*(日本|JP|(?i)Japan))^((?!(香港|台湾|新加坡|美国|韩国|狮城|南朝鲜|US|SG|KR|HK|TW|台灣|美國|韓國|獅城)).)*$)"
+
+  - name: "全局选择"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "手动选择"
+      - "家宽选择"
+      - "🇭🇰香港个人中转"
+      - "🇭🇰香港个人｜香港中转"
+      - "🇭🇰香港个人｜台湾中转"
+      - "🇭🇰香港个人｜日本中转"
+      - "🇭🇰香港静态家宽"
+      - "🇭🇰香港静态家宽｜香港中转"
+      - "🇭🇰香港静态家宽｜台湾中转"
+      - "🇭🇰香港静态家宽｜日本中转"
+      - "🇭🇰香港动态家宽"
+      - "🇭🇰香港动态家宽｜香港中转"
+      - "🇭🇰香港动态家宽｜台湾中转"
+      - "🇭🇰香港动态家宽｜日本中转"
+      - "🇺🇸美国静态伪家宽"
+      - "🇺🇸美国静态伪家宽｜香港中转"
+      - "🇺🇸美国静态伪家宽｜台湾中转"
+      - "🇺🇸美国静态伪家宽｜日本中转"
+      - "🇬🇧英国静态伪家宽"
+      - "🇬🇧英国静态伪家宽｜香港中转"
+      - "🇬🇧英国静态伪家宽｜台湾中转"
+      - "🇬🇧英国静态伪家宽｜日本中转"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+  - name: "手动选择"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "🇭🇰香港个人中转"
+      - "🇭🇰香港个人｜香港中转"
+      - "🇭🇰香港个人｜台湾中转"
+      - "🇭🇰香港个人｜日本中转"
+      - "🇭🇰香港静态家宽"
+      - "🇭🇰香港静态家宽｜香港中转"
+      - "🇭🇰香港静态家宽｜台湾中转"
+      - "🇭🇰香港静态家宽｜日本中转"
+      - "🇭🇰香港动态家宽"
+      - "🇭🇰香港动态家宽｜香港中转"
+      - "🇭🇰香港动态家宽｜台湾中转"
+      - "🇭🇰香港动态家宽｜日本中转"
+      - "🇺🇸美国静态伪家宽"
+      - "🇺🇸美国静态伪家宽｜香港中转"
+      - "🇺🇸美国静态伪家宽｜台湾中转"
+      - "🇺🇸美国静态伪家宽｜日本中转"
+      - "🇬🇧英国静态伪家宽"
+      - "🇬🇧英国静态伪家宽｜香港中转"
+      - "🇬🇧英国静态伪家宽｜台湾中转"
+      - "🇬🇧英国静态伪家宽｜日本中转"
+  - name: "家宽选择"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "手动选择"
+      - "🇭🇰香港静态家宽"
+      - "🇭🇰香港静态家宽｜香港中转"
+      - "🇭🇰香港静态家宽｜台湾中转"
+      - "🇭🇰香港静态家宽｜日本中转"
+      - "🇭🇰香港动态家宽"
+      - "🇭🇰香港动态家宽｜香港中转"
+      - "🇭🇰香港动态家宽｜台湾中转"
+      - "🇭🇰香港动态家宽｜日本中转"
+      - "🇺🇸美国静态伪家宽"
+      - "🇺🇸美国静态伪家宽｜香港中转"
+      - "🇺🇸美国静态伪家宽｜台湾中转"
+      - "🇺🇸美国静态伪家宽｜日本中转"
+      - "🇬🇧英国静态伪家宽"
+      - "🇬🇧英国静态伪家宽｜香港中转"
+      - "🇬🇧英国静态伪家宽｜台湾中转"
+      - "🇬🇧英国静态伪家宽｜日本中转"
+  - name: "兜底分流"
+    type: fallback
+    url: "http://www.gstatic.com/generate_204"
+    interval: 60
+    proxies:
+      - "全局选择"
+      - "手动选择"
+      - "家宽选择"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+      - "DIRECT"
+  - name: "社交软件"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "全局选择"
+      - "手动选择"
+      - "家宽选择"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+  - name: "加密货币"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "全局选择"
+      - "手动选择"
+      - "家宽选择"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+  - name: "Emby服务"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "全局选择"
+      - "手动选择"
+      - "家宽选择"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+  - name: "国内抖音"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "全局选择"
+      - "手动选择"
+      - "家宽选择"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+  - name: "广告拦截"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "REJECT"
+      - "全局选择"
+      - "手动选择"
+      - "家宽选择"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+  - name: "人工智能"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "全局选择"
+      - "手动选择"
+      - "家宽选择"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+  - name: "OpenAI"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "全局选择"
+      - "手动选择"
+      - "家宽选择"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+  - name: "ChatGPT"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "全局选择"
+      - "手动选择"
+      - "家宽选择"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+  - name: "Claude"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "全局选择"
+      - "手动选择"
+      - "家宽选择"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+  - name: "Gemini"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "全局选择"
+      - "手动选择"
+      - "家宽选择"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+  - name: "Grok"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "全局选择"
+      - "手动选择"
+      - "家宽选择"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+  - name: "Meta"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "全局选择"
+      - "手动选择"
+      - "家宽选择"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+  - name: "DeepSeek"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "全局选择"
+      - "手动选择"
+      - "家宽选择"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+  - name: "苹果服务"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "全局选择"
+      - "手动选择"
+      - "家宽选择"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+  - name: "微软服务"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "全局选择"
+      - "手动选择"
+      - "家宽选择"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+  - name: "国外代理"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "全局选择"
+      - "手动选择"
+      - "家宽选择"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+  - name: "国外媒体"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "全局选择"
+      - "手动选择"
+      - "家宽选择"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+  - name: "Google"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "全局选择"
+      - "手动选择"
+      - "家宽选择"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+  - name: "GitHub"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "全局选择"
+      - "手动选择"
+      - "家宽选择"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+  - name: "Telegram"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "全局选择"
+      - "手动选择"
+      - "家宽选择"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+  - name: "X"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "全局选择"
+      - "手动选择"
+      - "家宽选择"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+  - name: "TikTok"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "全局选择"
+      - "手动选择"
+      - "家宽选择"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+      - "🇭🇰香港动态家宽"
+      - "🇭🇰香港静态家宽"
+    use:
+      - "provider_00"
+      - "provider_01"
+      - "provider_02"
+      - "provider_03"
+    filter: "(?:(?=.*(🇯🇵|🇰🇷|🇻🇳|🇭🇰|🇹🇼|🇸🇬|日本|韩国|越南|香港|台湾|新加坡))(?=.*家宽))"
+    # Loon filters expanded: 🌏亚太家宽 -> manual matches: ['🇭🇰香港动态家宽', '🇭🇰香港静态家宽']
+  - name: "YouTube"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "全局选择"
+      - "手动选择"
+      - "家宽选择"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+  - name: "Netflix"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "全局选择"
+      - "手动选择"
+      - "家宽选择"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+  - name: "Disney+"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "全局选择"
+      - "手动选择"
+      - "家宽选择"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+  - name: "Spotify"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "全局选择"
+      - "手动选择"
+      - "家宽选择"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+  - name: "Paypal"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "全局选择"
+      - "手动选择"
+      - "家宽选择"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+  - name: "Facebook"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "全局选择"
+      - "手动选择"
+      - "家宽选择"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+  - name: "Reddit"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "全局选择"
+      - "手动选择"
+      - "家宽选择"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+  - name: "Discord"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "全局选择"
+      - "手动选择"
+      - "家宽选择"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+  - name: "游戏平台"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "全局选择"
+      - "手动选择"
+      - "家宽选择"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+  - name: "国内媒体"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "全局选择"
+      - "手动选择"
+      - "家宽选择"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+  - name: "哔哩哔哩"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "全局选择"
+      - "手动选择"
+      - "家宽选择"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+  - name: "新浪微博"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "全局选择"
+      - "手动选择"
+      - "家宽选择"
+      - "香港节点"
+      - "台湾节点"
+      - "日本节点"
+      - "韩国节点"
+      - "新加坡节点"
+      - "美国节点"
+      - "英国节点"
+      - "加拿大节点"
+      - "德国节点"
+      - "印度节点"
+      - "俄罗斯节点"
+  - name: "家宽总集"
+    type: url-test
+    url: "http://www.gstatic.com/generate_204"
+    interval: 600
+    proxies:
+      - "🇭🇰香港动态家宽"
+      - "🇭🇰香港静态家宽"
+      - "🇺🇸美国静态伪家宽"
+      - "🇬🇧英国静态伪家宽"
+    use:
+      - "provider_00"
+      - "provider_01"
+      - "provider_02"
+      - "provider_03"
+    filter: "(?:家宽)"
+    # Loon filters expanded: 🏠家宽总集 -> manual matches: ['🇭🇰香港动态家宽', '🇭🇰香港静态家宽', '🇺🇸美国静态伪家宽', '🇬🇧英国静态伪家宽']
+  - name: "北美家宽"
+    type: select
+    proxies:
+      - "🇺🇸美国静态伪家宽"
+    use:
+      - "provider_00"
+      - "provider_01"
+      - "provider_02"
+      - "provider_03"
+    filter: "(?:(?=.*(🇺🇸|🇨🇦|美国|加拿大))(?=.*家宽))"
+    # Loon filters expanded: 🌎北美家宽 -> manual matches: ['🇺🇸美国静态伪家宽']
+  - name: "欧洲家宽"
+    type: select
+    proxies:
+      - "🇬🇧英国静态伪家宽"
+    use:
+      - "provider_00"
+      - "provider_01"
+      - "provider_02"
+      - "provider_03"
+    filter: "(?:(?=.*(🇬🇧|🇪🇸|🇮🇹|🇫🇷|🇳🇱|🇧🇪|英国|西班牙|意大利|法国|荷兰|比利时))(?=.*家宽))"
+    # Loon filters expanded: 🇪🇺欧洲家宽 -> manual matches: ['🇬🇧英国静态伪家宽']
+  - name: "亚太家宽"
+    type: select
+    proxies:
+      - "🇭🇰香港动态家宽"
+      - "🇭🇰香港静态家宽"
+    use:
+      - "provider_00"
+      - "provider_01"
+      - "provider_02"
+      - "provider_03"
+    filter: "(?:(?=.*(🇯🇵|🇰🇷|🇻🇳|🇭🇰|🇹🇼|🇸🇬|日本|韩国|越南|香港|台湾|新加坡))(?=.*家宽))"
+    # Loon filters expanded: 🌏亚太家宽 -> manual matches: ['🇭🇰香港动态家宽', '🇭🇰香港静态家宽']
+  - name: "香港节点"
+    type: url-test
+    url: "http://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 20
+    proxies:
+      - "🇭🇰香港个人中转"
+      - "🇭🇰香港个人机房"
+      - "🇭🇰香港动态家宽"
+      - "🇭🇰香港静态家宽"
+    use:
+      - "provider_00"
+      - "provider_01"
+      - "provider_02"
+      - "provider_03"
+    filter: "(?:(?=.*(港|HK|(?i)Hong))^((?!(台湾|日本|新加坡|美国|韩国|狮城|南朝鲜|US|SG|JP|KR|TW|台灣|美國|韓國|獅城)).)*$)"
+    # Loon filters expanded: 🇭🇰香港节点 -> manual matches: ['🇭🇰香港个人中转', '🇭🇰香港个人机房', '🇭🇰香港动态家宽', '🇭🇰香港静态家宽']
+  - name: "台湾节点"
+    type: url-test
+    url: "http://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 20
+    use:
+      - "provider_00"
+      - "provider_01"
+      - "provider_02"
+      - "provider_03"
+    filter: "(?:(?=.*(台|TW|(?i)Taiwan))^((?!(港|日|韩|新|美)).)*$)"
+    # Loon filters expanded: 🇨🇳台湾节点 -> manual matches: none, providers filtered by regex above
+  - name: "日本节点"
+    type: url-test
+    url: "http://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 20
+    use:
+      - "provider_00"
+      - "provider_01"
+      - "provider_02"
+      - "provider_03"
+    filter: "(?:(?=.*(日本|JP|(?i)Japan))^((?!(香港|台湾|新加坡|美国|韩国|狮城|南朝鲜|US|SG|KR|HK|TW|台灣|美國|韓國|獅城)).)*$)"
+    # Loon filters expanded: 🇯🇵日本节点 -> manual matches: none, providers filtered by regex above
+  - name: "韩国节点"
+    type: url-test
+    url: "http://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 20
+    use:
+      - "provider_00"
+      - "provider_01"
+      - "provider_02"
+      - "provider_03"
+    filter: "(?:(?=.*(KR|Korea|KOR|首尔|韩|韓|(?i)Korea))^((?!(香港|台湾|新加坡|美国|狮城|南朝鲜|US|SG|HK|TW|台灣|美國|獅城)).)*$)"
+    # Loon filters expanded: 🇰🇷韩国节点 -> manual matches: none, providers filtered by regex above
+  - name: "新加坡节点"
+    type: url-test
+    url: "http://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 20
+    use:
+      - "provider_00"
+      - "provider_01"
+      - "provider_02"
+      - "provider_03"
+    filter: "(?:(?=.*(新加坡|狮城|SG|(?i)Singapore))^((?!(香港|台湾|日本|美国|韩国|南朝鲜|US|JP|KR|HK|TW|台灣|美國|韓國)).)*$)"
+    # Loon filters expanded: 🇸🇬新加坡节点 -> manual matches: none, providers filtered by regex above
+  - name: "美国节点"
+    type: url-test
+    url: "http://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 20
+    proxies:
+      - "🇺🇸美国静态伪家宽"
+    use:
+      - "provider_00"
+      - "provider_01"
+      - "provider_02"
+      - "provider_03"
+    filter: "(?:(?=.*(美国|美國|US|洛杉矶|西雅图|(?i)States|American))^((?!(香港|台湾|日本|新加坡|韩国|狮城|南朝鲜|SG|JP|KR|HK|TW|台灣|韓國|獅城)).)*$)"
+    # Loon filters expanded: 🇺🇸美国节点 -> manual matches: ['🇺🇸美国静态伪家宽']
+  - name: "英国节点"
+    type: url-test
+    url: "http://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 20
+    proxies:
+      - "🇬🇧英国静态伪家宽"
+    use:
+      - "provider_00"
+      - "provider_01"
+      - "provider_02"
+      - "provider_03"
+    filter: "(?:🇬🇧|英国|UK|伦敦|英格兰|伯明翰|泰恩河畔纽卡斯尔|利兹|爱丁堡|格拉斯哥|苏格兰)"
+    # Loon filters expanded: 🇬🇧英国节点 -> manual matches: ['🇬🇧英国静态伪家宽']
+  - name: "加拿大节点"
+    type: url-test
+    url: "http://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 20
+    use:
+      - "provider_00"
+      - "provider_01"
+      - "provider_02"
+      - "provider_03"
+    filter: "(?:🇨🇦|加拿大|CA|渥太华)"
+    # Loon filters expanded: 🇨🇦加拿大节点 -> manual matches: none, providers filtered by regex above
+  - name: "德国节点"
+    type: url-test
+    url: "http://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 20
+    use:
+      - "provider_00"
+      - "provider_01"
+      - "provider_02"
+      - "provider_03"
+    filter: "(?:🇩🇪|德国|DEU|DE|柏林|慕尼黑|汉堡|科隆|Germany)"
+    # Loon filters expanded: 🇩🇪德国节点 -> manual matches: none, providers filtered by regex above
+  - name: "印度节点"
+    type: url-test
+    url: "http://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 20
+    use:
+      - "provider_00"
+      - "provider_01"
+      - "provider_02"
+      - "provider_03"
+    filter: "(?:(?i)^(?!.*(Indonesia|印尼|印度尼西亚|🇮🇩))(?=.*(🇮🇳|印度|孟买|新德里|高知|Republic of India|India)).*$)"
+    # Loon filters expanded: 🇮🇳印度节点 -> manual matches: none, providers filtered by regex above
+  - name: "俄罗斯节点"
+    type: url-test
+    url: "http://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 20
+    use:
+      - "provider_00"
+      - "provider_01"
+      - "provider_02"
+      - "provider_03"
+    filter: "(?:🇷🇺|俄罗斯|RU|莫斯科|圣彼得堡|喀山|乌法|新西伯利亚|下诺夫哥罗德|沃罗涅什)"
+    # Loon filters expanded: 🇷🇺俄罗斯节点 -> manual matches: none, providers filtered by regex above
+
+rule-providers:
+  "rule_00":  # 欧易 -> 加密货币
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/OKX.list"
+    path: ./rules/rule_00.list
+    interval: 86400
+  "rule_01":  # 币安 -> 加密货币
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/Binance.list"
+    path: ./rules/rule_01.list
+    interval: 86400
+  "rule_02":  # 加密货币 -> 加密货币
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/Cryptocurrency.list"
+    path: ./rules/rule_02.list
+    interval: 86400
+  "rule_03":  # 数字货币 -> 加密货币
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/Crypto.list"
+    path: ./rules/rule_03.list
+    interval: 86400
+  "rule_04":  # 美国媒体 -> 🇺🇸美国静态伪家宽｜香港中转
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/USMedia.list"
+    path: ./rules/rule_04.list
+    interval: 86400
+  "rule_05":  # 英国媒体 -> 🇬🇧英国静态伪家宽｜香港中转
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/UKMedia.list"
+    path: ./rules/rule_05.list
+    interval: 86400
+  "rule_06":  # Whatsapp -> 家宽选择
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/Whatsapp.list"
+    path: ./rules/rule_06.list
+    interval: 86400
+  "rule_07":  # 社交软件 -> 社交软件
+    type: http
+    behavior: classical
+    url: "https://raw.githubusercontent.com/loren-ge/clash_profile/refs/heads/main/list/SocialApp.list"
+    path: ./rules/rule_07.list
+    interval: 86400
+  "rule_08":  # Emby个人 -> Emby服务
+    type: http
+    behavior: classical
+    url: "https://raw.githubusercontent.com/loren-ge/clash_profile/refs/heads/main/list/Emby.list"
+    path: ./rules/rule_08.list
+    interval: 86400
+  "rule_09":  # OpenAI -> OpenAI
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/OpenAI.list"
+    path: ./rules/rule_09.list
+    interval: 86400
+  "rule_10":  # ChatGPT -> ChatGPT
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/ChatGPT.list"
+    path: ./rules/rule_10.list
+    interval: 86400
+  "rule_11":  # Claude -> Claude
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/Claude.list"
+    path: ./rules/rule_11.list
+    interval: 86400
+  "rule_12":  # Gemini -> Gemini
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/Gemini.list"
+    path: ./rules/rule_12.list
+    interval: 86400
+  "rule_13":  # Grok -> Grok
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/Grok.list"
+    path: ./rules/rule_13.list
+    interval: 86400
+  "rule_14":  # Meta -> Meta
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/MetaAI.list"
+    path: ./rules/rule_14.list
+    interval: 86400
+  "rule_15":  # Manus -> 人工智能
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/Manus.list"
+    path: ./rules/rule_15.list
+    interval: 86400
+  "rule_16":  # 苹果AI -> 人工智能
+    type: http
+    behavior: classical
+    url: "https://raw.githubusercontent.com/ddgksf2013/Filter/refs/heads/master/AppleIntelligence.list"
+    path: ./rules/rule_16.list
+    interval: 86400
+  "rule_17":  # 人工智能 -> 人工智能
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/ai.list"
+    path: ./rules/rule_17.list
+    interval: 86400
+  "rule_18":  # 抖音 -> 国内抖音
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/DouYin.list"
+    path: ./rules/rule_18.list
+    interval: 86400
+  "rule_19":  # 小红书 -> 家宽选择
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/XiaoHongShu.list"
+    path: ./rules/rule_19.list
+    interval: 86400
+  "rule_20":  # Soul -> 社交软件
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/Soul.list"
+    path: ./rules/rule_20.list
+    interval: 86400
+  "rule_21":  # 局域网 -> DIRECT
+    type: http
+    behavior: classical
+    url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/LocalAreaNetwork.list"
+    path: ./rules/rule_21.list
+    interval: 86400
+  "rule_22":  # 快手 -> DIRECT
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/KuaiShou.list"
+    path: ./rules/rule_22.list
+    interval: 86400
+  "rule_23":  # 微信 -> DIRECT
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/WeChat.list"
+    path: ./rules/rule_23.list
+    interval: 86400
+  "rule_24":  # 云闪付 -> DIRECT
+    type: http
+    behavior: classical
+    url: "https://kelvinlab.wuyra.com/Rule/UnionPay.list"
+    path: ./rules/rule_24.list
+    interval: 86400
+  "rule_25":  # 农业银行 -> DIRECT
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/ABC.list"
+    path: ./rules/rule_25.list
+    interval: 86400
+  "rule_26":  # 哔哩哔哩 -> 哔哩哔哩
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/BiliBili.list"
+    path: ./rules/rule_26.list
+    interval: 86400
+  "rule_27":  # 微博 -> 新浪微博
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/Weibo.list"
+    path: ./rules/rule_27.list
+    interval: 86400
+  "rule_28":  # 德国 -> 德国节点
+    type: http
+    behavior: classical
+    url: "https://kelvinlab.wuyra.com/Rule/Deutschland.list"
+    path: ./rules/rule_28.list
+    interval: 86400
+  "rule_29":  # 香港 -> 全局选择
+    type: http
+    behavior: classical
+    url: "https://kelvinlab.wuyra.com/Rule/HongKong.list"
+    path: ./rules/rule_29.list
+    interval: 86400
+  "rule_30":  # Google -> Google
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/Google.list"
+    path: ./rules/rule_30.list
+    interval: 86400
+  "rule_31":  # GitHub -> GitHub
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/GitHub.list"
+    path: ./rules/rule_31.list
+    interval: 86400
+  "rule_32":  # Telegram -> Telegram
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/Telegram.list"
+    path: ./rules/rule_32.list
+    interval: 86400
+  "rule_33":  # X -> X
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/Twitter.list"
+    path: ./rules/rule_33.list
+    interval: 86400
+  "rule_34":  # Facebook -> Facebook
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/Facebook.list"
+    path: ./rules/rule_34.list
+    interval: 86400
+  "rule_35":  # YouTube -> YouTube
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/YouTube.list"
+    path: ./rules/rule_35.list
+    interval: 86400
+  "rule_36":  # YouTubeMusic -> YouTube
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/YouTubeMusic.list"
+    path: ./rules/rule_36.list
+    interval: 86400
+  "rule_37":  # Netflix -> Netflix
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/Netflix.list"
+    path: ./rules/rule_37.list
+    interval: 86400
+  "rule_38":  # Disney -> Disney+
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/Disney.list"
+    path: ./rules/rule_38.list
+    interval: 86400
+  "rule_39":  # Spotify -> Spotify
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/Spotify.list"
+    path: ./rules/rule_39.list
+    interval: 86400
+  "rule_40":  # Microsoft -> 微软服务
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/Microsoft.list"
+    path: ./rules/rule_40.list
+    interval: 86400
+  "rule_41":  # Apple -> 苹果服务
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/Apple.list"
+    path: ./rules/rule_41.list
+    interval: 86400
+  "rule_42":  # AppStore -> 苹果服务
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/AppStore.list"
+    path: ./rules/rule_42.list
+    interval: 86400
+  "rule_43":  # AppleMusic -> 苹果服务
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/AppleMusic.list"
+    path: ./rules/rule_43.list
+    interval: 86400
+  "rule_44":  # AppleProxy -> 苹果服务
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/AppleProxy.list"
+    path: ./rules/rule_44.list
+    interval: 86400
+  "rule_45":  # PayPal -> Paypal
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/PayPal.list"
+    path: ./rules/rule_45.list
+    interval: 86400
+  "rule_46":  # Discord -> Discord
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/Discord.list"
+    path: ./rules/rule_46.list
+    interval: 86400
+  "rule_47":  # Reddit -> Reddit
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/Reddit.list"
+    path: ./rules/rule_47.list
+    interval: 86400
+  "rule_48":  # Steam -> 游戏平台
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/Steam.list"
+    path: ./rules/rule_48.list
+    interval: 86400
+  "rule_49":  # Sony -> 游戏平台
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/Sony.list"
+    path: ./rules/rule_49.list
+    interval: 86400
+  "rule_50":  # Epic -> 游戏平台
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/Epic.list"
+    path: ./rules/rule_50.list
+    interval: 86400
+  "rule_51":  # PlayStation -> 游戏平台
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/PlayStation.list"
+    path: ./rules/rule_51.list
+    interval: 86400
+  "rule_52":  # Nintendo -> 游戏平台
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/Nintendo.list"
+    path: ./rules/rule_52.list
+    interval: 86400
+  "rule_53":  # 完美世界 -> 游戏平台
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/WanMeiShiJie.list"
+    path: ./rules/rule_53.list
+    interval: 86400
+  "rule_54":  # Blizzard -> 游戏平台
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/Blizzard.list"
+    path: ./rules/rule_54.list
+    interval: 86400
+  "rule_55":  # Twitch -> 游戏平台
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/Twitch.list"
+    path: ./rules/rule_55.list
+    interval: 86400
+  "rule_56":  # 国外媒体 -> 国外媒体
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/ProxyMedia.list"
+    path: ./rules/rule_56.list
+    interval: 86400
+  "rule_57":  # 国外代理 -> 国外代理
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/Proxy.list"
+    path: ./rules/rule_57.list
+    interval: 86400
+  "rule_58":  # 国外代理集 -> 国外代理
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/Global.list"
+    path: ./rules/rule_58.list
+    interval: 86400
+  "rule_59":  # 国内媒体 -> 国内媒体
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/ChinaMedia.list"
+    path: ./rules/rule_59.list
+    interval: 86400
+  "rule_60":  # 国内直连 -> DIRECT
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/China.list"
+    path: ./rules/rule_60.list
+    interval: 86400
+  "rule_61":  # 国内网站/IP合集 -> DIRECT
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/ChinaMax.list"
+    path: ./rules/rule_61.list
+    interval: 86400
+  "rule_62":  # IPs-CN -> DIRECT
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/IPs-CN.list"
+    path: ./rules/rule_62.list
+    interval: 86400
+  "rule_63":  # ASN-CN -> DIRECT
+    type: http
+    behavior: classical
+    url: "https://yfamilys.com/rule/ASN-CN.list"
+    path: ./rules/rule_63.list
+    interval: 86400
+  "rule_64":  # 部分直连异常或慢 -> 全局选择
+    type: http
+    behavior: classical
+    url: "https://kelvinlab.wuyra.com/Rule/Global.list"
+    path: ./rules/rule_64.list
+    interval: 86400
+
+rules:
+  - RULE-SET,rule_00,加密货币
+  - RULE-SET,rule_01,加密货币
+  - RULE-SET,rule_02,加密货币
+  - RULE-SET,rule_03,加密货币
+  - RULE-SET,rule_04,🇺🇸美国静态伪家宽｜香港中转
+  - RULE-SET,rule_05,🇬🇧英国静态伪家宽｜香港中转
+  - RULE-SET,rule_06,家宽选择
+  - RULE-SET,rule_07,社交软件
+  - RULE-SET,rule_08,Emby服务
+  - RULE-SET,rule_09,OpenAI
+  - RULE-SET,rule_10,ChatGPT
+  - RULE-SET,rule_11,Claude
+  - RULE-SET,rule_12,Gemini
+  - RULE-SET,rule_13,Grok
+  - RULE-SET,rule_14,Meta
+  - RULE-SET,rule_15,人工智能
+  - RULE-SET,rule_16,人工智能
+  - RULE-SET,rule_17,人工智能
+  - RULE-SET,rule_18,国内抖音
+  - RULE-SET,rule_19,家宽选择
+  - RULE-SET,rule_20,社交软件
+  - RULE-SET,rule_21,DIRECT
+  - RULE-SET,rule_22,DIRECT
+  - RULE-SET,rule_23,DIRECT
+  - RULE-SET,rule_24,DIRECT
+  - RULE-SET,rule_25,DIRECT
+  - RULE-SET,rule_26,哔哩哔哩
+  - RULE-SET,rule_27,新浪微博
+  - RULE-SET,rule_28,德国节点
+  - RULE-SET,rule_29,全局选择
+  - RULE-SET,rule_30,Google
+  - RULE-SET,rule_31,GitHub
+  - RULE-SET,rule_32,Telegram
+  - RULE-SET,rule_33,X
+  - RULE-SET,rule_34,Facebook
+  - RULE-SET,rule_35,YouTube
+  - RULE-SET,rule_36,YouTube
+  - RULE-SET,rule_37,Netflix
+  - RULE-SET,rule_38,Disney+
+  - RULE-SET,rule_39,Spotify
+  - RULE-SET,rule_40,微软服务
+  - RULE-SET,rule_41,苹果服务
+  - RULE-SET,rule_42,苹果服务
+  - RULE-SET,rule_43,苹果服务
+  - RULE-SET,rule_44,苹果服务
+  - RULE-SET,rule_45,Paypal
+  - RULE-SET,rule_46,Discord
+  - RULE-SET,rule_47,Reddit
+  - RULE-SET,rule_48,游戏平台
+  - RULE-SET,rule_49,游戏平台
+  - RULE-SET,rule_50,游戏平台
+  - RULE-SET,rule_51,游戏平台
+  - RULE-SET,rule_52,游戏平台
+  - RULE-SET,rule_53,游戏平台
+  - RULE-SET,rule_54,游戏平台
+  - RULE-SET,rule_55,游戏平台
+  - RULE-SET,rule_56,国外媒体
+  - RULE-SET,rule_57,国外代理
+  - RULE-SET,rule_58,国外代理
+  - RULE-SET,rule_59,国内媒体
+  - RULE-SET,rule_60,DIRECT
+  - RULE-SET,rule_61,DIRECT
+  - RULE-SET,rule_62,DIRECT
+  - RULE-SET,rule_63,DIRECT
+  - RULE-SET,rule_64,全局选择
+  - DOMAIN-SUFFIX,uzuma.ru,🇺🇸美国静态伪家宽｜日本中转
+  - DOMAIN,gw-cn.jiaoliuqu.com,社交软件
+  - DOMAIN,mini.tuodan.tech,社交软件
+  - DOMAIN-SUFFIX,bitkeep.com,🇬🇧英国静态伪家宽｜香港中转
+  - DOMAIN-SUFFIX,lemonade.finance,🇬🇧英国静态伪家宽｜香港中转
+  - DOMAIN-SUFFIX,interactivebrokers.com,🇬🇧英国静态伪家宽｜香港中转
+  - DOMAIN-SUFFIX,doubao.com,DIRECT
+  - IP-CIDR,28.0.0.1/8,DIRECT
+  - IP-CIDR,198.18.0.1/16,DIRECT
+  - IP-CIDR,198.18.0.0/15,DIRECT
+  - IP-CIDR6,fc00::/18,DIRECT
+  - MATCH,兜底分流
+
+dns:
+  enable: true
+  ipv6: false
+  # proxy-server-nameserver resolves landing-node domains directly,
+  # so a chained node's domain does not loop through the proxy itself.
+  proxy-server-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
